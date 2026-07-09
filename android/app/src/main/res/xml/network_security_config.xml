@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fichier à créer dans :
+     pfa/android/app/src/main/res/xml/network_security_config.xml
+     (créer le dossier xml s'il n'existe pas)
+-->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <!-- localhost via adb reverse -->
+        <domain includeSubdomains="true">127.0.0.1</domain>
+        <domain includeSubdomains="true">localhost</domain>
+        <!-- IP WiFi du PC si besoin -->
+        <domain includeSubdomains="true">10.39.77.228</domain>
+        <domain includeSubdomains="true">192.168.137.1</domain>
+    </domain-config>
+</network-security-config>

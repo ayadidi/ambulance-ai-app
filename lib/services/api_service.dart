@@ -1,22 +1,19 @@
-// services/api_service.dart — VERSION CORRIGÉE
-// Exporte kBaseUrl pour que login_screen, driver_home_screen et map_ia_screen
-// puissent l'utiliser sans redéfinir la constante
+// services/api_service.dart
 import 'dart:convert';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
 import '../models/vehicle_report.dart';
 
-// ── URL de base — publique pour être importée partout ────────────────────────
+// ── URL de base ───────────────────────────────────────────────────────────────
+// Web (Chrome)           → 127.0.0.1:8000
+// Téléphone Android      → 10.39.77.228:8000 (IP WiFi du PC)
 String get kBaseUrl {
   if (kIsWeb) return 'http://127.0.0.1:8000';
-  return 'http://10.0.2.2:8000';
-  // Appareil physique → changer par l'IP de ton PC :
-  // return 'http://192.168.1.XX:8000';
+  return 'http://192.168.137.180:8000';
 }
 
 const Duration _kTimeout = Duration(seconds: 60);
 
-// ── Exceptions ────────────────────────────────────────────────────────────────
 class ApiException implements Exception {
   final int statusCode;
   final String message;
@@ -32,7 +29,6 @@ class NetworkException implements Exception {
   String toString() => 'NetworkException: $message';
 }
 
-// ── Service ───────────────────────────────────────────────────────────────────
 class ApiService {
   final http.Client _client;
   final String?     _baseUrlOverride;
@@ -96,7 +92,9 @@ class ApiService {
   }
 
   Future<FleetReportResponse> getFleetReport({bool forceRefresh = false}) async {
-    final path = forceRefresh ? '/fleet/report?force_refresh=true' : '/fleet/report';
+    final path = forceRefresh
+        ? '/fleet/report?force_refresh=true'
+        : '/fleet/report';
     final json = await _get(path);
     return FleetReportResponse.fromJson(json);
   }

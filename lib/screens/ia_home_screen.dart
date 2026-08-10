@@ -97,24 +97,34 @@ class _IaHomeScreenState extends State<IaHomeScreen> {
             style: TextStyle(color: _kTextSec, fontSize: 13,
                 fontWeight: FontWeight.w500, letterSpacing: 0.5)),
       ]),
-      actions: [
-        // ── 🔬 Prédiction manuelle — admin et gestionnaire ─────────────────
-        if (_userRole == 'admin' || _userRole == 'gestionnaire')
-          IconButton(
-            icon: const Icon(Icons.science_outlined, color: _kPurple, size: 22),
-            tooltip: 'Prédiction manuelle',
-            onPressed: () => Navigator.of(context).pushNamed('/predict'),
-          ),
+        // Dans ia_home_screen.dart, remplacez la section des actions de l'AppBar :
 
-        // ── 👤 Nouveau chauffeur — admin uniquement ────────────────────────
-        if (_userRole == 'admin')
-          IconButton(
-            icon: const Icon(Icons.person_add_outlined, color: _kBlue, size: 20),
-            tooltip: 'Nouveau chauffeur',
-            onPressed: () => Navigator.of(context).pushNamed('/register'),
-          ),
+        actions: [
+          // ── 👤 Gestion des chauffeurs — admin uniquement ─────────────────────
+          if (_userRole == 'admin')
+            IconButton(
+              icon: const Icon(Icons.people_outline, color: _kBlue, size: 20),
+              tooltip: 'Gestion des chauffeurs',
+              onPressed: () => Navigator.of(context).pushNamed('/drivers'),
+            ),
 
-        // ── 🔄 Refresh ─────────────────────────────────────────────────────
+          // ── 🔬 Prédiction manuelle — admin et gestionnaire ─────────────────
+          if (_userRole == 'admin' || _userRole == 'gestionnaire')
+            IconButton(
+              icon: const Icon(Icons.science_outlined, color: _kPurple, size: 22),
+              tooltip: 'Prédiction manuelle',
+              onPressed: () => Navigator.of(context).pushNamed('/predict'),
+            ),
+
+          // ── 👤 Nouveau chauffeur — admin uniquement ────────────────────────
+          if (_userRole == 'admin')
+            IconButton(
+              icon: const Icon(Icons.person_add_outlined, color: _kBlue, size: 20),
+              tooltip: 'Nouveau chauffeur',
+              onPressed: () => Navigator.of(context).pushNamed('/register'),
+            ),
+
+            // ── 🔄 Refresh ─────────────────────────────────────────────────────
         Consumer<FleetProvider>(
           builder: (_, p, __) => p.isRefreshing
               ? const Padding(

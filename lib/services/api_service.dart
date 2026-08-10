@@ -9,7 +9,7 @@ import '../models/vehicle_report.dart';
 // Téléphone Android      → 10.39.77.228:8000 (IP WiFi du PC)
 String get kBaseUrl {
   if (kIsWeb) return 'http://127.0.0.1:8000';
-  return 'http://192.168.137.180:8000';
+  return 'http://192.168.1.103:8000';
 }
 
 const Duration _kTimeout = Duration(seconds: 60);
@@ -39,16 +39,23 @@ class ApiService {
 
   String get _baseUrl => _baseUrlOverride ?? kBaseUrl;
 
-  Map<String, String> get _headers => {
-    'Content-Type': 'application/json',
-    'Accept':       'application/json',
-  };
+  Map<String, String> _getHeaders({String? token}) {
+    final headers = {
+      'Content-Type': 'application/json',
+      'Accept':       'application/json',
+    };
+    if (token != null && token.isNotEmpty) {
+      headers['Authorization'] = 'Bearer $token';
+    }
+    return headers;
+  }
 
-  Future<Map<String, dynamic>> _get(String path) async {
+  // ── GET avec token ──────────────────────────────────────────────────────────
+  Future<Map<String, dynamic>> _get(String path, {String? token}) async {
     final uri = Uri.parse('$_baseUrl$path');
     try {
       final response = await _client
-          .get(uri, headers: _headers)
+          .get(uri, headers: _getHeaders(token: token))
           .timeout(_kTimeout);
       return _handleResponse(response);
     } on ApiException {
@@ -61,20 +68,56 @@ class ApiService {
     }
   }
 
+  // ── POST avec token ─────────────────────────────────────────────────────────
   Future<Map<String, dynamic>> _post(
       String path,
-      Map<String, dynamic> body,
-      ) async {
+      Map<String, dynamic> body, {
+        String? token,
+      }) async {
     final uri = Uri.parse('$_baseUrl$path');
     try {
       final response = await _client
-          .post(uri, headers: _headers, body: jsonEncode(body))
+          .post(uri, headers: _getHeaders(token: token), body: jsonEncode(body))
           .timeout(_kTimeout);
       return _handleResponse(response);
     } on ApiException {
       rethrow;
     } catch (e) {
       throw NetworkException('POST $path échoué : $e');
+    }
+  }
+
+  // ── PUT avec token ──────────────────────────────────────────────────────────
+  Future<Map<String, dynamic>> _put(
+      String path,
+      Map<String, dynamic> body, {
+        String? token,
+      }) async {
+    final uri = Uri.parse('$_baseUrl$path');
+    try {
+      final response = await _client
+          .put(uri, headers: _getHeaders(token: token), body: jsonEncode(body))
+          .timeout(_kTimeout);
+      return _handleResponse(response);
+    } on ApiException {
+      rethrow;
+    } catch (e) {
+      throw NetworkException('PUT $path échoué : $e');
+    }
+  }
+
+  // ── DELETE avec token ──────────────────────────────────────────────────────
+  Future<Map<String, dynamic>> _delete(String path, {String? token}) async {
+    final uri = Uri.parse('$_baseUrl$path');
+    try {
+      final response = await _client
+          .delete(uri, headers: _getHeaders(token: token))
+          .timeout(_kTimeout);
+      return _handleResponse(response);
+    } on ApiException {
+      rethrow;
+    } catch (e) {
+      throw NetworkException('DELETE $path échoué : $e');
     }
   }
 
@@ -91,6 +134,7 @@ class ApiService {
     throw ApiException(response.statusCode, detail);
   }
 
+  // ── Endpoints existants ────────────────────────────────────────────────────
   Future<FleetReportResponse> getFleetReport({bool forceRefresh = false}) async {
     final path = forceRefresh
         ? '/fleet/report?force_refresh=true'
@@ -111,6 +155,40 @@ class ApiService {
 
   Future<Map<String, dynamic>> getModelsHealth() async {
     return _get('/models/health');
+  }
+
+  // ── NOUVEAUX ENDPOINTS POUR LA GESTION DES CHAUFFEURS ────────────────────
+
+  /// Récupère la liste de tous les utilisateurs (admin uniquement)
+  Future<List<Map<String, dynamic>>> getUsers({required String token}) async {
+    final json = await _get('/auth/users', token: token);
+    final users = json['users'] as List? ?? [];
+    return users.map((u) => u as Map<String, dynamic>).toList();
+  }
+
+  /// Récupère un utilisateur par son ID (admin uniquement)
+  Future<Map<String, dynamic>> getUserById({
+    required int id,
+    required String token,
+  }) async {
+    return await _get('/auth/users/$id', token: token);
+  }
+
+  /// Met à jour un utilisateur (admin uniquement)
+  Future<Map<String, dynamic>> updateUser({
+    required int id,
+    required Map<String, dynamic> data,
+    required String token,
+  }) async {
+    return await _put('/auth/users/$id', data, token: token);
+  }
+
+  /// Supprime un utilisateur (admin uniquement)
+  Future<void> deleteUser({
+    required int id,
+    required String token,
+  }) async {
+    await _delete('/auth/users/$id', token: token);
   }
 
   void dispose() => _client.close();

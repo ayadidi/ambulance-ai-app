@@ -1,4 +1,4 @@
-// main.dart — COMPLET avec auth + navigation + 5 écrans + Prédiction manuelle
+// main.dart — COMPLET avec auth + navigation + 6 écrans + Prédiction manuelle + Gestion chauffeurs
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -12,7 +12,8 @@ import 'screens/models_health_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/driver_home_screen.dart';
 import 'screens/register_screen.dart';
-import 'screens/predict_vehicle_screen.dart';   // ← NOUVEAU
+import 'screens/predict_vehicle_screen.dart';
+import 'screens/driver_management_screen.dart';   // ← NOUVEAU
 
 void main() => runApp(const SmartFleetApp());
 
@@ -57,9 +58,12 @@ class SmartFleetApp extends StatelessWidget {
               return MaterialPageRoute(builder: (_) => const _MainShell());
             case '/register':
               return MaterialPageRoute(builder: (_) => const RegisterScreen());
-            case '/predict':                                        // ← NOUVEAU
+            case '/predict':
               return MaterialPageRoute(
-                  builder: (_) => const PredictVehicleScreen());  // ← NOUVEAU
+                  builder: (_) => const PredictVehicleScreen());
+            case '/drivers':                                      // ← NOUVEAU
+              return MaterialPageRoute(
+                  builder: (_) => const DriverManagementScreen()); // ← NOUVEAU
             case '/vehicle':
               final args = settings.arguments as Map<String, dynamic>;
               return MaterialPageRoute(
@@ -271,6 +275,18 @@ class _MainShellState extends State<_MainShell> {
           child: Divider(color: _kBorder),
         ),
 
+        // ── GESTION DES CHAUFFEURS — Admin uniquement ──────────────────────
+        if (_userRole == 'admin')
+          _DrawerNavItem(
+            icon:  Icons.people_outline,
+            label: 'Gestion des chauffeurs',
+            color: _kBlue,
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.of(context).pushNamed('/drivers');
+            },
+          ),
+
         // ── PRÉDICTION MANUELLE — Admin / Gestionnaire ─────────────────────
         _DrawerNavItem(
           icon:  Icons.science_outlined,
@@ -278,11 +294,11 @@ class _MainShellState extends State<_MainShell> {
           color: _kPurple,
           onTap: () {
             Navigator.pop(context);
-            Navigator.of(context).pushNamed('/predict');   // ← NOUVEAU
+            Navigator.of(context).pushNamed('/predict');
           },
         ),
 
-        // Nouveau chauffeur — Admin uniquement
+        // ── NOUVEAU CHAUFFEUR — Admin uniquement ────────────────────────────
         if (_userRole == 'admin')
           _DrawerNavItem(
             icon:  Icons.person_add_outlined,
